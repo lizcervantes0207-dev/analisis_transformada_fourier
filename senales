@@ -1,0 +1,176 @@
+%% =========================================================
+%  PROYECTO: ANALISIS DE SEÑALES EN DOMINIO DEL TIEMPO Y FRECUENCIA
+%  Autor: [paola gonzalez ]
+%  Descripción:actividad formativa 2
+%  Este script genera señales básicas, calcula su Transformada
+%  de Fourier usando FFT y analiza sus propiedades.
+% ==========================================================
+
+clc;
+clear;
+close all;
+
+
+%% =========================================================
+% 1. DEFINICION DEL DOMINIO DEL TIEMPO
+% ==========================================================
+
+fs = 1000;                 % Frecuencia de muestreo (Hz)
+t = -1:1/fs:1;             % Vector de tiempo
+N = length(t);             % Numero de muestras
+frec = (-N/2:N/2-1)*(fs/N); % Vector de frecuencias
+
+%% =========================================================
+% 2. CREACION DE SEÑALES
+% ==========================================================
+
+% 2.1 Señal senoidal
+f1 = 5; 
+senal_seno = sin(2*pi*f1*t);
+
+% 2.2 Pulso rectangular
+pulso = rectangularPulse(-0.2,0.2,t);
+
+% 2.3 Funcion escalon
+escalon = t >= 0;
+
+%% =========================================================
+% 3. GRAFICAS EN EL DOMINIO DEL TIEMPO
+% ==========================================================
+
+figure('Name','Dominio del Tiempo');
+
+subplot(3,1,1)
+plot(t, senal_seno,'LineWidth',1.5)
+title('Señal Senoidal')
+xlabel('Tiempo (s)')
+ylabel('Amplitud')
+grid on
+
+subplot(3,1,2)
+plot(t, pulso,'LineWidth',1.5)
+title('Pulso Rectangular')
+xlabel('Tiempo (s)')
+ylabel('Amplitud')
+grid on
+
+subplot(3,1,3)
+plot(t, escalon,'LineWidth',1.5)
+title('Función Escalón')
+xlabel('Tiempo (s)')
+ylabel('Amplitud')
+grid on
+
+%% =========================================================
+% 4. CALCULO DE LA TRANSFORMADA DE FOURIER (FFT)
+% ==========================================================
+
+S_seno = fftshift(fft(senal_seno));
+S_pulso = fftshift(fft(pulso));
+S_escalon = fftshift(fft(escalon));
+
+%% =========================================================
+% 5. GRAFICAS EN EL DOMINIO DE LA FRECUENCIA (MAGNITUD)
+% ==========================================================
+
+figure('Name','Magnitud del Espectro');
+
+subplot(3,1,1)
+plot(frec, abs(S_seno)/N,'LineWidth',1.5)
+title('Espectro - Señal Senoidal')
+xlabel('Frecuencia (Hz)')
+ylabel('Magnitud')
+grid on
+
+subplot(3,1,2)
+plot(frec, abs(S_pulso)/N,'LineWidth',1.5)
+title('Espectro - Pulso Rectangular')
+xlabel('Frecuencia (Hz)')
+ylabel('Magnitud')
+grid on
+
+subplot(3,1,3)
+plot(frec, abs(S_escalon)/N,'LineWidth',1.5)
+title('Espectro - Función Escalón')
+xlabel('Frecuencia (Hz)')
+ylabel('Magnitud')
+grid on
+
+%% =========================================================
+% 6. FASE DEL ESPECTRO (Ejemplo con señal senoidal)
+% ==========================================================
+
+figure('Name','Fase del Espectro - Señal Senoidal');
+plot(frec, angle(S_seno),'LineWidth',1.5)
+title('Fase - Señal Senoidal')
+xlabel('Frecuencia (Hz)')
+ylabel('Fase (rad)')
+grid on
+
+%% =========================================================
+% 7. PROPIEDADES DE LA TRANSFORMADA DE FOURIER
+% ==========================================================
+
+% ----------------------------------------------------------
+% 7.1 PROPIEDAD DE LINEALIDAD
+% ----------------------------------------------------------
+senal_combinada = senal_seno + pulso;
+S_combinada = fftshift(fft(senal_combinada));
+
+figure('Name','Propiedad de Linealidad');
+plot(frec, abs(S_combinada)/N,'LineWidth',1.5)
+title('Espectro - Señal Combinada (Seno + Pulso)')
+xlabel('Frecuencia (Hz)')
+ylabel('Magnitud')
+grid on
+
+% ----------------------------------------------------------
+% 7.2 DESPLAZAMIENTO EN EL TIEMPO
+% ----------------------------------------------------------
+senal_desplazada = sin(2*pi*f1*(t-0.3));
+S_desplazada = fftshift(fft(senal_desplazada));
+
+figure('Name','Desplazamiento en el Tiempo');
+subplot(2,1,1)
+plot(frec, abs(S_seno)/N,'LineWidth',1.5)
+title('Magnitud Original')
+xlabel('Frecuencia (Hz)')
+ylabel('Magnitud')
+grid on
+
+subplot(2,1,2)
+plot(frec, abs(S_desplazada)/N,'LineWidth',1.5)
+title('Magnitud Señal Desplazada')
+xlabel('Frecuencia (Hz)')
+ylabel('Magnitud')
+grid on
+
+% ----------------------------------------------------------
+% 7.3 ESCALAMIENTO EN FRECUENCIA
+% ----------------------------------------------------------
+f2 = 20;
+senal_frecuencia_alta = sin(2*pi*f2*t);
+S_frecuencia_alta = fftshift(fft(senal_frecuencia_alta));
+
+figure('Name','Escalamiento en Frecuencia');
+subplot(2,1,1)
+plot(frec, abs(S_seno)/N,'LineWidth',1.5)
+title('Espectro Frecuencia 5 Hz')
+xlabel('Frecuencia (Hz)')
+ylabel('Magnitud')
+grid on
+
+subplot(2,1,2)
+plot(frec, abs(S_frecuencia_alta)/N,'LineWidth',1.5)
+title('Espectro Frecuencia 20 Hz')
+xlabel('Frecuencia (Hz)')
+ylabel('Magnitud')
+grid on
+
+%% =========================================================
+% 8. CONCLUSION 
+% ==========================================================
+
+disp('Analisis completado correctamente.')
+disp('Se observaron las señales en el dominio del tiempo y frecuencia.')
+disp('Se verificaron las propiedades de linealidad, desplazamiento y escalamiento.')
